@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MLCreative Dashboard</title>
+
+  <!-- Fonts & CSS -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="aside" id="aside" role="navigation" aria-label="Menu lateral">
+    <div class="brand">
+      <!-- LOGO COM IMAGEM -->
+      <img class="brand-logo" src="https://images.unsplash.com/photo-1545239351-1141bd82e8a6?q=80&w=200&auto=format&fit=crop" alt="Logo MLCreative">
+      <div>
+        <b>MLCreative</b><div class="small">Dashboard</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a class="active" href="#"><span class="badge-sm"></span> Overview</a>
+      <a href="#"><span class="badge-sm" style="background:#8892b0"></span> Vendas</a>
+      <a href="#"><span class="badge-sm" style="background:#20c997"></span> Marketing</a>
+      <a href="#"><span class="badge-sm" style="background:#ff6b6b"></span> Suporte</a>
+      <div class="small">Relatórios</div>
+      <a href="#"><span class="badge-sm" style="background:#f08c00"></span> Mensal</a>
+      <a href="#"><span class="badge-sm" style="background:#7950f2"></span> Anual</a>
+    </nav>
+
+    <!-- BANNER/IMAGEM NA SIDEBAR -->
+    <div class="side-banner">
+      <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=900&auto=format&fit=crop" alt="Equipe trabalhando">
+      <p>Relatórios prontos para apresentação</p>
+    </div>
+  </aside>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <button class="btn toggler" id="btnAside" aria-label="Abrir menu">☰</button>
+    <div class="search">
+      <svg class="icon" viewBox="0 0 24 24"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.94.94l.27.28v.79L20 21.49L21.49 20L15.5 14ZM10 15a5 5 0 1 1 5-5a5 5 0 0 1-5 5Z"/></svg>
+      <input id="q" placeholder="Buscar no dashboard (tabela, cards, etc.)">
+    </div>
+    <div class="actions">
+      <select id="range" class="select" aria-label="Período">
+        <option value="mtd">Mês atual</option>
+        <option value="30">Últimos 30 dias</option>
+        <option value="ytd">YTD</option>
+        <option value="custom">Personalizado…</option>
+      </select>
+      <input id="from" class="date" type="date" style="display:none" aria-label="De">
+      <input id="to" class="date" type="date" style="display:none" aria-label="Até">
+      <button class="btn" id="generate">Gerar dados</button>
+      <button class="btn" id="theme" aria-label="Alternar tema">🌙</button>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <main class="content">
+
+    <!-- CARDS (com skeleton inicial) -->
+    <section class="cards" id="cards">
+      <div class="card skeleton"></div>
+      <div class="card skeleton"></div>
+      <div class="card skeleton"></div>
+      <div class="card skeleton"></div>
+    </section>
+
+    <section class="grid">
+      <!-- Painel de gráficos -->
+      <div class="panel">
+        <div class="head">
+          <b>Métricas principais</b>
+          <span class="small" id="periodLabel"></span>
+          <div>
+            <button class="btn" id="dlCharts">Baixar PNG</button>
+          </div>
+        </div>
+        <div class="body">
+          <div class="charts-row">
+            <div id="lineWrap" class="skt-wrap"><canvas id="lineChart"></canvas></div>
+            <div id="barWrap"  class="skt-wrap"><canvas id="barChart"></canvas></div>
+          </div>
+          <hr class="sep">
+          <div class="charts-row three">
+            <div class="skt-wrap"><canvas id="pieChart"></canvas></div>
+            <div class="skt-wrap"><canvas id="radarChart"></canvas></div>
+            <div class="img-card">
+              <!-- IMAGEM DECORATIVA/INFORMATIVA -->
+              <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=1200&auto=format&fit=crop" alt="Gráfico e laptop">
+              <p>Insights visuais para decisões rápidas</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Painel da tabela -->
+      <div class="panel">
+        <div class="head">
+          <b>Pedidos</b>
+          <div class="head-actions">
+            <button class="btn" id="export">Exportar CSV</button>
+          </div>
+        </div>
+        <div class="body">
+          <div class="filters">
+            <input id="tsearch" class="select" placeholder="Buscar na tabela…">
+            <select id="status" class="select">
+              <option value="">Status: Todos</option>
+              <option value="ok">Concluído</option>
+              <option value="pend">Pendente</option>
+              <option value="fail">Cancelado</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table id="table">
+              <thead>
+                <tr>
+                  <th data-k="id">Pedido <span class="sort">↕</span></th>
+                  <th data-k="cliente">Cliente <span class="sort">↕</span></th>
+                  <th data-k="valor">Valor <span class="sort">↕</span></th>
+                  <th data-k="canal">Canal <span class="sort">↕</span></th>
+                  <th data-k="status">Status <span class="sort">↕</span></th>
+                  <th data-k="data">Data <span class="sort">↕</span></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <!-- EMPTY STATE COM IMAGEM -->
+            <div id="empty" class="emptystate" style="display:none">
+              <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=600&auto=format&fit=crop" alt="Sem resultados">
+              <p>Nenhum resultado. Ajuste filtros ou limpe a busca.</p>
+            </div>
+          </div>
+
+          <div class="table-footer">
+            <div class="footnote" id="count"></div>
+            <div class="pager">
+              <label class="small" for="perPage">Mostrar</label>
+              <select id="perPage" class="select">
+                <option>8</option>
+                <option>20</option>
+                <option>50</option>
+              </select>
+              <button class="btn" id="prev" aria-label="Página anterior">‹</button>
+              <div class="footnote" id="pageInfo"></div>
+              <button class="btn" id="next" aria-label="Próxima página">›</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- JS -->
+  <script src="app.js"></script>
+</body>
+</html>
